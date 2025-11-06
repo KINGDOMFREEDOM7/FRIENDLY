@@ -1,0 +1,178 @@
+PK     J¢f[+@چ|  |  
+   index.html<!doctype html>
+<html lang="fa">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ظ…ط§ط± ظˆ ظ¾ظ„ظ‡ â€” ط¨ط§ط²غŒ</title>
+  <style>
+    :root{--bg:#0f172a;--card:#0b1220;--accent:#f59e0b;--muted:#94a3b8}
+    *{box-sizing:border-box}
+    body{font-family:IRANSans, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; background:linear-gradient(180deg,#071126 0%, #071a2b 100%); color:#e6eef8; margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px}
+    .wrap{max-width:1100px; width:100%; display:grid; grid-template-columns:420px 1fr; gap:24px}
+    .panel{background:rgba(255,255,255,0.03); padding:18px; border-radius:12px; box-shadow:0 6px 20px rgba(2,6,23,0.6)}
+    h1{font-size:20px;margin:0 0 10px; text-align:center}
+    /* board */
+    .board-wrap{display:flex; flex-direction:column; gap:12px; align-items:center}
+    .board{width:100%; max-width:420px; aspect-ratio:1/1; background:linear-gradient(180deg,#fff 0%, #f8fafc 100%); border-radius:8px; padding:8px; display:grid; grid-template-columns:repeat(10,1fr); grid-template-rows:repeat(10,1fr); position:relative}
+    .cell{border:1px solid rgba(2,6,23,0.06); display:flex; align-items:flex-start; justify-content:flex-end; padding:6px; font-size:12px; color:#0b1220; position:relative}
+    .cell:nth-child(odd){background:linear-gradient(180deg,rgba(165,180,252,0.12), rgba(255,255,255,0.02))}
+    .label{background:rgba(255,255,255,0.7); color:#06103a; padding:2px 6px; border-radius:6px; font-weight:600; font-size:11px}
+    .tokens{position:absolute; left:8px; bottom:8px; display:flex; gap:6px}
+    .token{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:white;font-weight:700;box-shadow:0 4px 8px rgba(2,6,23,0.2)}
+    .token.p1{background:#ef4444}
+    .token.p2{background:#06b6d4}
+    /* controls */
+    .controls{display:flex;flex-direction:column;gap:10px}
+    .dice{font-size:28px; font-weight:800; text-align:center; padding:14px 18px; background:linear-gradient(180deg,#0b1220,#071426); border-radius:10px; box-shadow:0 6px 18px rgba(2,6,23,0.6)}
+    .btn{background:var(--accent); color:#071426; padding:10px 14px; border-radius:8px; font-weight:700; border:none; cursor:pointer}
+    .row{display:flex; gap:8px}
+    .muted{color:var(--muted); font-size:13px}
+    .log{background:rgba(255,255,255,0.02); padding:10px; border-radius:8px; min-height:80px; font-size:13px}
+    footer small{color:var(--muted)}
+    @media(max-width:900px){.wrap{grid-template-columns:1fr;}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="panel board-wrap">
+      <h1>ظ…ط§ط± ظˆ ظ¾ظ„ظ‡ â€” ط¨ط§ط²غŒ ط¯ظˆ ظ†ظپط±ظ‡</h1>
+      <div class="board" id="board" aria-label="طµظپط­ظ‡ ط¨ط§ط²غŒ"></div>
+      <div style="display:flex;gap:10px;align-items:center;justify-content:center;margin-top:8px;">
+        <div class="tokens" id="boardTokens"></div>
+      </div>
+    </div>
+
+    <div class="panel controls">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div class="muted">ظ†ظˆط¨طھ:</div>
+          <div id="turnText" style="font-weight:800">ط¨ط§ط²غŒع©ظ† 1</div>
+        </div>
+        <div>
+          <div class="muted">طھط§ط³</div>
+          <div class="dice" id="diceValue">-</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <button class="btn" id="rollBtn">ط¨ظژط±ظژظ†ظژط¯ طھط§ط³</button>
+        <button class="btn" id="resetBtn" style="background:#64748b">ط´ط±ظˆط¹ ط¯ظˆط¨ط§ط±ظ‡</button>
+      </div>
+
+      <div class="log" id="log">ط®ظˆط´ ط¢ظ…ط¯غŒط¯! ط±ظˆغŒ آ«ط¨ظژط±ظژظ†ظژط¯ طھط§ط³آ» ع©ظ„غŒع© ع©ظ†غŒط¯.</div>
+
+      <div style="margin-top:auto; text-align:center; padding-top:8px"><small>ظ‚ط§ط¨ظ„ ط§ط¬ط±ط§ ط±ظˆغŒ GitHub Pages â€” ظپط§غŒظ„ single-page</small></div>
+    </div>
+  </div>
+
+  <script>
+    const boardEl = document.getElementById('board')
+    const logEl = document.getElementById('log')
+    const diceEl = document.getElementById('diceValue')
+    const rollBtn = document.getElementById('rollBtn')
+    const resetBtn = document.getElementById('resetBtn')
+    const turnText = document.getElementById('turnText')
+    const boardTokens = document.getElementById('boardTokens')
+
+    const cells = []
+    function buildBoard(){
+      boardEl.innerHTML = ''
+      let num = 100
+      for(let r=0;r<10;r++){
+        for(let c=0;c<10;c++){
+          const cell = document.createElement('div')
+          cell.className = 'cell'
+          const label = document.createElement('div')
+          label.className = 'label'
+          label.textContent = num
+          cell.appendChild(label)
+          cell.dataset.number = num
+          boardEl.appendChild(cell)
+          num--
+        }
+      }
+    }
+
+    const special = {
+      3:22,5:8,11:26,20:29,27:56,36:44,51:67,71:92,80:99,
+      17:4,19:7,21:9,54:34,62:18,64:60,87:24,93:73,95:75,98:79
+    }
+
+    const players = [{pos:0,name:'ط¨ط§ط²غŒع©ظ† 1',colorClass:'p1'},{pos:0,name:'ط¨ط§ط²غŒع©ظ† 2',colorClass:'p2'}]
+    let turn=0
+    let animating=false
+
+    function renderTokens(){
+      boardTokens.innerHTML=''
+      players.forEach((p,i)=>{
+        const el=document.createElement('div')
+        el.className='token '+p.colorClass
+        el.textContent=i+1
+        boardTokens.appendChild(el)
+      })
+    }
+
+    function log(msg){
+      const p=document.createElement('div')
+      p.textContent=msg
+      logEl.prepend(p)
+    }
+
+    function rollDice(){return Math.floor(Math.random()*6)+1}
+
+    async function movePlayer(index,steps){
+      animating=true
+      let p=players[index]
+      for(let i=0;i<steps;i++){
+        if(p.pos<100)p.pos++
+        renderTokens()
+        await new Promise(r=>setTimeout(r,180))
+      }
+      if(special[p.pos]){
+        const to=special[p.pos]
+        log(players[index].name+(to>p.pos?' ط§ط² ظ¾ظ„ظ‡ ط¨ظ‡ '+to+' ط±ظپطھ.':' طھظˆط³ط· ظ…ط§ط± ط¨ظ‡ '+to+' ط§ظپطھط§ط¯.'))
+        p.pos=to
+        renderTokens()
+      }
+      animating=false
+    }
+
+    rollBtn.addEventListener('click',async()=>{
+      if(animating)return
+      const d=rollDice()
+      diceEl.textContent=d
+      log(players[turn].name+' طھط§ط³ ط§ظ†ط¯ط§ط®طھ: '+d)
+      await movePlayer(turn,d)
+      if(players[turn].pos===100){
+        log(players[turn].name+' ط¨ط±ظ†ط¯ظ‡ ط´ط¯! ًںژ‰')
+        alert(players[turn].name+' ط¨ط±ظ†ط¯ظ‡ ط´ط¯!')
+        rollBtn.disabled=true
+        return
+      }
+      if(d!==6){turn=(turn+1)%players.length}
+      else{log(players[turn].name+' ط¯ظˆط¨ط§ط±ظ‡ طھط§ط³ ظ…غŒâ€Œط§ظ†ط¯ط§ط²ط¯ (غ¶)')}
+      updateTurnUI()
+    })
+
+    resetBtn.addEventListener('click',()=>{
+      players.forEach(p=>p.pos=0)
+      turn=0
+      rollBtn.disabled=false
+      diceEl.textContent='-'
+      logEl.innerHTML=''
+      log('ط´ط±ظˆط¹ ط¯ظˆط¨ط§ط±ظ‡ ط¨ط§ط²غŒ')
+      updateTurnUI()
+      renderTokens()
+    })
+
+    function updateTurnUI(){turnText.textContent=players[turn].name}
+
+    buildBoard()
+    updateTurnUI()
+    renderTokens()
+  </script>
+</body>
+</html>
+PK     J¢f[+@چ|  |  
+           ¤پ    index.htmlPK      8   ¤    
